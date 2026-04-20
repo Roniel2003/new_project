@@ -1,0 +1,244 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                 String     @id @default(cuid())
+  whopId             String     @unique
+  skillLevel         Int        @default(1)
+  totalNegotiations  Int        @default(0)
+  averageDealQuality Float      @default(0)
+  createdAt          DateTime   @default(now())
+  clients            Client[]
+  contracts          Contract[]
+}
+
+model Client {
+  id        String      @id @default(cuid())
+  name      String
+  sport     String
+  email     String?
+  phone     String?
+  status    String      @default("active")
+  notes     String?
+  userId    String
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  adviceLog AdviceLog[]
+  user      User        @relation(fields: [userId], references: [id])
+  contracts Contract[]
+  reminders Reminder[]
+  tasks     Task[]
+}
+
+model Contract {
+  id        String   @id @default(cuid())
+  title     String
+  rawText   String?
+  clientId  String?
+  userId    String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+  client    Client?  @relation(fields: [clientId], references: [id])
+}
+
+model NegotiationSession {
+  id               String               @id @default(cuid())
+  userId           String
+  scenario         String
+  difficulty       String               @default("easy")
+  counterpartyMode String               @default("balanced")
+  phase            String               @default("opening")
+  dealState        Json
+  skillsUsed       String               @default("")
+  dealQualityScore Float?
+  completed        Boolean              @default(false)
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+  messages         NegotiationMessage[]
+}
+
+model NegotiationMessage {
+  id          String             @id @default(cuid())
+  sessionId   String
+  role        String
+  content     String
+  coaching    String?
+  tacticUsed  String?
+  moveQuality String?
+  createdAt   DateTime           @default(now())
+  session     NegotiationSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+}
+
+model QuizProgress {
+  id          String   @id @default(cuid())
+  userId      String
+  quizId      String
+  score       Int
+  passed      Boolean
+  answers     Json
+  completedAt DateTime @default(now())
+
+  @@unique([userId, quizId])
+}
+
+model AIGeneratedQuiz {
+  id           String   @id @default(cuid())
+  title        String
+  category     String
+  difficulty   String
+  passingScore Int
+  questions    Json
+  createdAt    DateTime @default(now())
+}
+
+model Reminder {
+  id               String   @id @default(cuid())
+  title            String
+  description      String?
+  dueDate          DateTime
+  priority         String   @default("medium")
+  status           String   @default("pending")
+  clientId         String?
+  userId           String
+  notificationSent Boolean  @default(false)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  client           Client?  @relation(fields: [clientId], references: [id])
+}
+
+model Task {
+  id          String    @id @default(cuid())
+  title       String
+  description String?
+  dueDate     DateTime?
+  priority    String    @default("medium")
+  status      String    @default("todo")
+  category    String?
+  clientId    String?
+  userId      String
+  aiSuggested Boolean   @default(false)
+  aiReasoning String?
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  client      Client?   @relation(fields: [clientId], references: [id])
+}
+
+model AdviceLog {
+  id         String   @id @default(cuid())
+  question   String
+  advice     String
+  category   String
+  confidence Float?
+  clientId   String?
+  userId     String
+  helpful    Boolean?
+  createdAt  DateTime @default(now())
+  client     Client?  @relation(fields: [clientId], references: [id])
+}
+
+model NotificationPreferences {
+  id               String   @id @default(cuid())
+  userId           String   @unique
+  email            String?
+  phone            String?
+  emailEnabled     Boolean  @default(true)
+  smsEnabled       Boolean  @default(false)
+  reminderLeadTime Int      @default(24)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model LearningProgress {
+  id        String   @id @default(cuid())
+  userId    String
+  xp        Int      @default(0)
+  level     Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId])
+}
+
+model InteractiveLessonProgress {
+  id              String   @id @default(cuid())
+  userId          String
+  lessonId        String
+  completed       Boolean  @default(false)
+  exploredClauses Json
+  decisions       Json
+  xpEarned        Int      @default(0)
+  completedAt     DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([userId, lessonId])
+}
+
+model MasterySkill {
+  id        String   @id @default(cuid())
+  userId    String
+  skillName String
+  level     Int      @default(0)
+  maxLevel  Int      @default(5)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, skillName])
+}
+
+model Badge {
+  id          String    @id @default(cuid())
+  userId      String
+  badgeId     String
+  name        String
+  description String
+  icon        String
+  earned      Boolean   @default(false)
+  progress    Int       @default(0)
+  requirement Int
+  earnedAt    DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([userId, badgeId])
+}
+
+model AIGeneratedLesson {
+  id                  String   @id @default(cuid())
+  userId              String
+  lessonId            String
+  title               String
+  category            String
+  description         String
+  content             String
+  clauses             Json
+  decisionNodes       Json
+  xpReward            Int
+  masterySkills       Json
+  basedOnLessonId     String
+  performanceInsights Json
+  createdAt           DateTime @default(now())
+
+  @@unique([userId, lessonId])
+}
+
+model LessonProgress {
+  id              String    @id @default(cuid())
+  userId          String
+  lessonId        String
+  completed       Boolean   @default(false)
+  sectionsRead    String    @default("[]")
+  quizAnswers     String    @default("{}")
+  completedAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@unique([userId, lessonId])
+}

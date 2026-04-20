@@ -1,0 +1,51 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --agent-navy: #142154;
+  --agent-blue: #0B4797;
+  --agent-cyan: #059EDA;
+  --agent-orange: #E96E24;
+  --agent-gold: #F6B358;
+  --agent-slate: #798BAB;
+  --agent-mist: #E4DEDA;
+  --white: #FFFFFF;
+  
+  --bg-primary: #0a0e1a;
+  --bg-secondary: #111827;
+  --bg-tertiary: #1f2937;
+  --bg-hover: #374151;
+  --text-primary: #f9fafb;
+  --text-secondary: #d1d5db;
+  --text-muted: #9ca3af;
+  --border-color: #374151;
+}
+
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+@layer utilities {
+  .text-gradient {
+    background: linear-gradient(135deg, var(--agent-cyan), var(--agent-orange));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  
+  .card-gradient {
+    background: linear-gradient(135deg, rgba(5, 158, 218, 0.1), rgba(233, 110, 36, 0.1));
+  }
+  
+  .border-gradient {
+    border-image: linear-gradient(135deg, var(--agent-cyan), var(--agent-orange)) 1;
+  }
+}
